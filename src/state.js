@@ -1,24 +1,27 @@
 // Estado da demo: um objeto simples persistido em localStorage. Sem libs.
-const KEY = 'uirapurus:v1';
+const KEY = 'uirapurus:v2';
 
 export const FX = 5.31; // US$ 1 = R$ 5,31 (câmbio fictício da demo)
 export const MIN = 100;
 export const MAX = 50000;
 
 export const FUNDS = [
-  { id: 'global', name: 'Fundo Global Ações', cat: 'Ações exterior', about: 'Grandes empresas do mundo todo', risk: 'Médio', quota: 102.43, y12: 11.8, tags: ['acoes'], color: 'var(--canto)' },
-  { id: 'dolar', name: 'Fundo Renda Dólar', cat: 'Renda fixa US$', about: 'Títulos em dólar, oscila pouco', risk: 'Baixo', quota: 54.1, y12: 6.2, tags: ['dolar', 'baixo'], color: 'var(--orvalho)' },
-  { id: 'tech', name: 'Fundo Tech EUA', cat: 'Ações exterior', about: 'Empresas de tecnologia dos EUA', risk: 'Alto', quota: 87.95, y12: 18.4, tags: ['acoes', 'dolar'], color: 'var(--ambar)' },
+  { id: 'global', name: 'Fundo Global Ações', short: 'Global Ações', about: 'Ações de empresas do mundo todo', cat: 'Ações exterior', risk: 'médio', quota: 102.43, y12: 11.8, tags: ['acoes'], logo: { bg: 'var(--floresta)', icon: 'globo' } },
+  { id: 'dolar', name: 'Fundo Renda Dólar', short: 'Renda Dólar', about: 'Títulos de renda fixa em dólar', cat: 'Renda fixa US$', risk: 'baixo', quota: 51.2, y12: 5.2, tags: ['dolar', 'baixo'], logo: { bg: 'var(--orvalho)', text: 'US$', size: 13 } },
+  { id: 'tech', name: 'Fundo Tech EUA', short: 'Tech EUA', about: 'Empresas de tecnologia dos EUA', cat: 'Ações exterior', risk: 'alto', quota: 87.65, y12: 18.4, tags: ['acoes', 'dolar'], logo: { bg: 'var(--grafite)', icon: 'chip' } },
+  { id: 'europa', name: 'Fundo Europa Dividendos', short: 'Europa Dividendos', about: 'Empresas europeias que pagam dividendos', cat: 'Ações exterior', risk: 'médio', quota: 64.1, y12: 9.1, tags: ['acoes'], logo: { bg: 'var(--sol)', text: '€', size: 20 } },
+  { id: 'ouro', name: 'Fundo Ouro Global', short: 'Ouro Global', about: 'Acompanha o preço do ouro em dólar', cat: 'Ouro', risk: 'médio', quota: 120.55, y12: 7.6, tags: ['dolar'], logo: { bg: 'var(--ambar)', icon: 'ouro' } },
 ];
 export const fund = (id) => FUNDS.find((f) => f.id === id) || FUNDS[0];
 // preço "de hoje" levemente acima do de compra, para a demo mostrar rendimento
-export const priceNow = (f) => f.quota * 1.0059;
+export const priceNow = (f) => f.quota * 1.00594;
 
 const fresh = () => ({
   user: { name: 'Márcia Souza', email: 'marcia.souza@email.com', cpf: '123.456.789-09' },
   hide: false,
-  holdings: {}, // { fundId: { quotas, invested } }
-  tx: [],
+  // carteira inicial da Márcia, igual ao protótipo do Figma (R$ 500 em 30/11)
+  holdings: { global: { quotas: 500 / 102.43, invested: 500 } }, // { fundId: { quotas, invested } }
+  tx: [{ at: '2026-11-30T14:32:00-03:00', label: 'Investimento via Pix', fund: 'global', amount: 500 }],
   order: newOrder('global'),
 });
 

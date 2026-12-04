@@ -1,64 +1,80 @@
-import { icon, island, lina, esc } from '../ui.js';
-import { firstName, portfolio, save } from '../state.js';
-import { money, signed, hidden } from '../format.js';
+import { statusBar, island, linaAvatar, fig, esc } from '../ui.js';
+import { firstName, portfolio, fund, newOrder, FX, methodLabel, save } from '../state.js';
+import { money, dollars, signed, hidden, shortDate } from '../format.js';
 
 const GRID = [
-  ['Investir', 'plus', '/investir'],
-  ['Simular', 'calc', '/simular'],
-  ['Metas', 'target', '/em-breve?t=Metas'],
-  ['Resgatar', 'withdraw', '/em-breve?t=Resgatar'],
-  ['Comprovantes', 'receipt', '/comprovante'],
-  ['Extrato', 'list', '/em-breve?t=Extrato'],
-  ['Aprender', 'book', '/em-breve?t=Aprender'],
-  ['Ver mais', 'grid', '/menu'],
+  ['Investir', 'mais', '/investir'],
+  ['Simular', 'calculadora', '/simular'],
+  ['Metas', 'meta', '/em-breve?t=Metas'],
+  ['Resgatar', 'resgatar', '/em-breve?t=Resgatar'],
+  ['Comprovantes', 'comprovante', '/comprovante'],
+  ['Extrato', 'extrato', '/em-breve?t=Extrato'],
+  ['Aprender', 'aprender', '/em-breve?t=Aprender'],
+  ['Ver mais', 'ver-mais', '/menu'],
 ];
 
-// 03 · Início
+// 03 · Início (Figma 65:7032)
 export default {
   title: 'Início',
   render(s) {
     const p = portfolio();
-    const has = p.rows.length > 0;
-    const initials = s.user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
-    const gainPct = p.invested ? (p.gain / p.invested) * 100 : 0;
-    return `<main class="screen tabbed">
-      <section class="hero">
-        <div class="hero-top">
-          <span class="avatar" aria-hidden="true">${esc(initials)}</span>
+    const h = s.hide;
+    const pct = p.invested ? (p.gain / p.invested) * 100 : 0;
+    const last = s.tx[0];
+    const panels = [
+      ['Patrimônio investido', hidden(money(p.value), h), `<span class="pill ok">${h ? '••••' : `${signed(p.gain)} (${pct.toFixed(1).replace('.', ',')}%)`}</span>`],
+      ['Em dólar', h ? 'US$ ••••' : dollars(p.value / FX), `<span class="pill">Câmbio de hoje: ${money(FX)}</span>`],
+      ['Último investimento', last ? hidden(money(last.amount), h) : '—', `<span class="pill">${last ? `${shortDate(last.at).split(' · ')[0]} · ${methodLabel('pix')} · ${fund(last.fund).short}` : 'Nenhum ainda'}</span>`],
+    ];
+    return `<main class="screen home">
+      <section class="home-top">
+        ${statusBar(true)}
+        <div class="home-head">
+          <span class="round logo" aria-hidden="true"><img src="img/logo.webp" width="30" height="25" alt=""></span>
           <p class="hello">Olá, ${esc(firstName())}</p>
-          <a class="icon-btn ghost" href="#/em-breve?t=Ajuda" aria-label="Ajuda">${icon('headset', 22)}</a>
-          <button class="icon-btn ghost" id="eye" aria-pressed="${s.hide}" aria-label="${s.hide ? 'Mostrar valores' : 'Esconder valores'}">${icon(s.hide ? 'eyeOff' : 'eye', 22)}</button>
+          <a class="round" href="#/em-breve?t=Atendimento" aria-label="Atendimento">${fig('atendimento')}</a>
+          <button class="round" id="eye" aria-pressed="${h}" aria-label="${h ? 'Mostrar valores' : 'Esconder valores'}">${fig('olho')}</button>
         </div>
         <h1 class="sr-only">Início</h1>
-        <p class="hero-label">Patrimônio investido</p>
-        <p class="hero-value">${hidden(money(p.value), s.hide)}</p>
-        ${has ? `<p class="pill on-dark">${s.hide ? '••••' : `${signed(p.gain)} (${gainPct.toFixed(1).replace('.', ',')}%)`}</p>` : '<p class="pill on-dark">Comece com R$ 100</p>'}
+        <div class="resumo">
+          <div class="resumo-track" id="track" tabindex="0" aria-label="Resumo (arraste para o lado)">
+            ${panels.map(([l, v, pill]) => `<div><p class="r-lbl">${l}</p><p class="r-val">${v}</p>${pill}</div>`).join('')}
+          </div>
+          <div class="dots" id="dots">${panels.map((_, i) => `<button aria-label="Painel ${i + 1}" aria-current="${!i}"></button>`).join('')}</div>
+        </div>
       </section>
-      <section class="sheet">
-        <h2>Acesso rápido</h2>
-        <ul class="quick">${GRID.map(([l, ic, to]) => `<li><a href="#${to}"><span class="quick-ico">${icon(ic)}</span>${l}</a></li>`).join('')}</ul>
-        ${has ? `<div class="card cta-card">
-            <div><p class="strong">Que tal mais um aporte?</p><p class="muted small">Pelo Pix, cai na hora e sem taxa.</p></div>
-            <a class="btn primary sm" href="#/investir">Investir ${icon('chev', 18)}</a></div>`
-          : `<div class="card cta-card accent">
-            <div><p class="strong">Seu primeiro investimento</p><p class="muted small">R$ 500 no Global Ações ≈ R$ 559 em 1 ano*</p></div>
-            <a class="btn primary sm" href="#/investir">Investir ${icon('chev', 18)}</a></div>
-            <p class="muted xsmall">*Simulação com base nos últimos 12 meses. Rentabilidade passada não garante futura.</p>`}
-        <h2>Aprenda com a Lina</h2>
-        <details class="card learn">
-          <summary><span class="lina-av" aria-hidden="true"><img src="img/logo.webp" width="26" height="22" alt=""></span><span class="strong">O que é uma cota?</span>${icon('chev', 20)}</summary>
-          ${lina('Uma cota é um pedacinho do fundo. Quando você investe R$ 500 num fundo cuja cota vale R$ 102,43, você passa a ter 4,88 cotas — e elas ficam registradas no seu CPF.', 'Pense assim')}
+      <section class="panel">
+        <h2 class="h15">Acesso rápido</h2>
+        <ul class="quick">${GRID.map(([l, ic, to]) => `<li><a href="#${to}"><span class="qi">${fig(ic)}</span>${l}</a></li>`).join('')}</ul>
+        <div class="sec-row"><h2 class="h15">Sua última simulação</h2><span class="tag canto">Simulação</span><a class="link" href="#/simular">Ver todas</a></div>
+        <div class="sim-card">
+          <div><p class="t">R$ 500 no Global Ações</p><p class="s">≈ R$ 559,00 em 1 ano</p></div>
+          <button class="btn pri md" id="sim-go">Investir →</button>
+        </div>
+        <h2 class="h15" style="margin-top:24px">Aprenda com a Lina</h2>
+        <details class="learn">
+          <summary>${linaAvatar(32)}<div><p class="t">O que é uma cota?</p><p class="s">Entenda em 30 segundos</p></div>${fig('seta')}</summary>
+          <p class="learn-body">Uma cota é um pedacinho do fundo. Investindo R$ 500 num fundo cuja cota vale R$ 102,43, você passa a ter 4,88 cotas — registradas no seu CPF. Quando o fundo rende, cada cota vale mais.</p>
         </details>
+        <div class="spacer-island"></div>
       </section>
       ${island('inicio')}
     </main>`;
   },
-  mount(root, state, _p, { rerender }) {
+  mount(root, state, _p, { go, rerender }) {
     root.querySelector('#eye').addEventListener('click', () => {
-      state.hide = !state.hide;
-      save();
-      rerender();
-      root.querySelector('#eye')?.focus();
+      state.hide = !state.hide; save(); rerender();
     });
+    root.querySelector('#sim-go').addEventListener('click', () => {
+      state.order = newOrder('global', 500); state.order.startedAt = Date.now(); save(); go('/valor');
+    });
+    // carrossel do resumo: arrastar ou tocar nos pontinhos
+    const track = root.querySelector('#track');
+    const dots = [...root.querySelectorAll('#dots button')];
+    dots.forEach((d, i) => d.addEventListener('click', () => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' })));
+    track.addEventListener('scroll', () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach((d, j) => d.setAttribute('aria-current', String(i === j)));
+    }, { passive: true });
   },
 };

@@ -1,38 +1,41 @@
-import { island, header, icon, esc } from '../ui.js';
+import { statusBar, island, header, fig, esc } from '../ui.js';
 import { reset } from '../state.js';
 
-// Telas fora do escopo desta entrega (Simular, Menu, Extrato…) — placeholder honesto.
+// Telas fora do escopo desta entrega (Simular, Metas, Extrato…) — placeholder honesto.
 export const soon = {
   title: 'Em breve',
   render(_s, params) {
-    const tab = location.hash.startsWith('#/simular') ? 'simular' : null;
+    const tab = location.hash.startsWith('#/simular');
     const t = tab ? 'Simular' : params.get('t') || 'Em breve';
-    return `<main class="screen${tab ? ' tabbed' : ''}">
-      ${tab ? '' : header({ title: '' })}
-      <div class="pad grow center-col top-space">
-        <span class="circle-ico">${icon('clock', 28)}</span>
-        <h1>${esc(t)}</h1>
-        <p class="muted center">Esta tela faz parte do wireflow e entra na próxima entrega do front-end.</p>
-        <a class="btn line" href="#/inicio">Voltar ao início</a>
+    return `<main class="screen">
+      ${statusBar()}${tab ? '' : header({ title: '' })}
+      <div class="body soon${tab ? ' top' : ''}">
+        ${fig('icone-relogio')}
+        <h1 class="t24">${esc(t)}</h1>
+        <p class="sub">Esta tela faz parte do protótipo e entra na próxima entrega do front-end.</p>
+        <a class="btn sec" href="#/inicio">Voltar ao início</a>
+        ${tab ? '<div class="spacer-island"></div>' : ''}
       </div>
-      ${tab ? island(tab) : ''}
+      ${tab ? island('simular') : ''}
     </main>`;
   },
 };
 
 export const menu = {
   title: 'Menu',
-  render: (s) => `<main class="screen tabbed soft">
-    <div class="pad">
-      <h1>Menu</h1>
-      <div class="card profile"><span class="avatar dark" aria-hidden="true">${esc(s.user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase())}</span>
-        <div><p class="strong">${esc(s.user.name)}</p><p class="muted small">${esc(s.user.email)}</p></div></div>
+  render: (s) => `<main class="screen">
+    ${statusBar()}
+    <div class="body top">
+      <h1 class="t26">Menu</h1>
+      <div class="row-card" style="margin-top:24px"><span class="lina-av" style="--s:48px;color:var(--nevoa)" aria-hidden="true">${esc(s.user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase())}</span>
+        <div><p class="fi-name">${esc(s.user.name)}</p><p class="fi-sub">${esc(s.user.email)}</p></div></div>
       <ul class="list menu-list">
-        ${['Atualizar cadastro', 'Alterar e-mail', 'Acessibilidade', 'Ajuda e atendimento', 'Termos e privacidade'].map((l) =>
-          `<li><a class="card item" href="#/em-breve?t=${encodeURIComponent(l)}"><span>${l}</span>${icon('chev', 20)}</a></li>`).join('')}
+        ${['Atualizar cadastro', 'Alterar e-mail', 'Acessibilidade', 'Excluir conta'].map((l) =>
+          `<li><a href="#/em-breve?t=${encodeURIComponent(l)}"><span>${l}</span>${fig('seta')}</a></li>`).join('')}
       </ul>
-      <button class="btn line" id="reset">${icon('refresh', 20)} Reiniciar demonstração</button>
-      <a class="btn text" href="#/">Sair</a>
+      <button class="btn sec" id="reset" style="margin-top:24px">Reiniciar demonstração</button>
+      <a class="btn txt" href="#/">Sair</a>
+      <div class="spacer-island"></div>
     </div>
     ${island('menu')}
   </main>`,

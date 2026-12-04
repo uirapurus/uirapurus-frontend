@@ -1,36 +1,47 @@
-import { icon, lina } from '../ui.js';
-import { settle } from '../state.js';
+import { statusBar, lina, spinner, fig } from '../ui.js';
+import { settle, fund, methodLabel } from '../state.js';
+import { money } from '../format.js';
 
-const STEPS = ['Pagamento recebido', 'Registrando suas cotas', 'Comprovante pronto'];
+const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
-// 10 · Processando — ponto crítico de ansiedade: mostra cada etapa e o tempo.
+// 10 · Processando (Figma 65:7571) — ponto crítico de ansiedade: cada etapa + tempo real
 export default {
   title: 'Processando',
   guard: (s) => (s.order.status === 'paid' ? '/comprovante' : null),
-  render: () => `<main class="screen">
-    <div class="pad grow top-space">
-      <h1 class="display sm">Quase lá!</h1>
-      <p class="muted">Seu investimento está sendo concluído.</p>
-      <ol class="steps" aria-live="polite">${STEPS.map((l, i) => `<li data-i="${i}"><span class="dot" aria-hidden="true"></span><span class="lbl">${l}</span></li>`).join('')}</ol>
-      <p class="timer">${icon('clock', 20)} Tempo até aqui: <strong id="secs">0 s</strong></p>
-      ${lina('Suas cotas são registradas no seu CPF. Se algo atrasar, a gente avisa aqui mesmo — você não precisa pagar de novo.')}
-    </div>
-  </main>`,
+  render: (s) => {
+    const o = s.order;
+    const steps = [
+      ['Pagamento recebido', `${money(o.amount)} via ${methodLabel(o.method)} · ${hhmm(new Date())}`],
+      ['Registrando suas cotas', 'Leva menos de 1 minuto'],
+      ['Comprovante pronto', `${fund(o.fund).name}`],
+    ];
+    return `<main class="screen proc">
+      ${statusBar()}
+      <div class="body">
+        <h1 class="t28">Quase lá!</h1>
+        <p>Seu investimento está sendo concluído.</p>
+        <ol class="steps" aria-live="polite">${steps.map(([t, d], i) => `<li data-i="${i}"><span class="ic"></span><div><p class="t">${t}</p><p class="s">${d}</p></div></li>`).join('')}</ol>
+        <p class="timer">${fig('icone-relogio')}<span>Tempo até aqui: <b id="secs">0 s</b></span></p>
+        ${lina('Por que leva alguns segundos?', 'Registramos as cotas no seu CPF.')}
+      </div>
+    </main>`;
+  },
   mount(root, state, _p, { go }) {
     const lis = [...root.querySelectorAll('.steps li')];
     const secs = root.querySelector('#secs');
     const t0 = state.order.startedAt || Date.now();
     const show = () => { secs.textContent = `${Math.max(1, Math.round((Date.now() - t0) / 1000))} s`; };
     const set = (n) => lis.forEach((li, i) => {
-      li.className = i < n ? 'done' : i === n ? 'active' : '';
-      li.querySelector('.dot').innerHTML = i < n ? icon('check', 16) : '';
+      li.className = i < n ? 'done' : i === n ? 'active' : 'todo';
+      li.querySelector('.ic').innerHTML = i < n ? fig('confirmado-32') : i === n ? spinner(26) : fig('etapa-pendente');
+      // a descrição só aparece em etapas já iniciadas, como no Figma
+      li.querySelector('.s').hidden = i > n || (i === 2 && n < 3);
     });
-    show(); set(0);
+    show(); set(1);
     const iv = setInterval(show, 250);
     const timers = [
-      setTimeout(() => set(1), 600),
-      setTimeout(() => set(2), 1500),
-      setTimeout(() => { set(3); settle(); show(); }, 2300),
+      setTimeout(() => { set(2); settle(); show(); }, 1800),
+      setTimeout(() => set(3), 2300),
       setTimeout(() => go('/comprovante', true), 2900),
     ];
     return () => { clearInterval(iv); timers.forEach(clearTimeout); };

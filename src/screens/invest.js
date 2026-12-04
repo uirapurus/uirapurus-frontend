@@ -1,32 +1,34 @@
-import { icon, island, fundBadge, esc } from '../ui.js';
+import { statusBar, island, fundLogo, fig, esc } from '../ui.js';
 import { FUNDS, newOrder } from '../state.js';
-import { money, pct } from '../format.js';
+import { money } from '../format.js';
 
 const CHIPS = [['todos', 'Todos'], ['baixo', 'Risco baixo'], ['dolar', 'Dólar'], ['acoes', 'Ações']];
+const pct = (v) => `+${v.toFixed(1).replace('.', ',')}%`;
 
-const card = (f) => `<li class="card fund" data-id="${f.id}" data-tags="${f.tags.join(' ')}" data-name="${esc(f.name.toLowerCase())}">
-  <div class="fund-head">${fundBadge(f)}<div><h2 class="fund-name">${f.name}</h2><p class="muted small">${f.about}</p></div></div>
-  <p class="fund-meta"><span class="risk risk-${f.risk.toLowerCase()}">Risco ${f.risk.toLowerCase()}</span>
-    <span>Cota ${money(f.quota)}</span><span class="up">${pct(f.y12)} em 12 meses</span></p>
-  <div class="two">
-    <a class="btn line sm" href="#/simular">Simular</a>
-    <button class="btn primary sm" data-invest="${f.id}" aria-label="Investir no ${f.name}">Investir</button>
+const card = (f, sel) => `<li class="fund-card${sel ? ' sel' : ''}" data-tags="${f.tags.join(' ')}" data-name="${esc(f.name.toLowerCase())}">
+  <div class="fc-head">${fundLogo(f)}<div><h2 class="fc-name">${f.name}</h2><p class="fc-about">${f.about}</p></div></div>
+  <p class="fc-meta"><span class="risk"><span>Risco ${f.risk}</span></span><span>Cota ${money(f.quota)} · ${pct(f.y12)} em 12 meses</span></p>
+  <div class="fc-btns">
+    <a class="btn sec sm" href="#/simular">Simular</a>
+    <button class="btn pri sm" data-invest="${f.id}" aria-label="Investir no ${f.name}">Investir</button>
   </div></li>`;
 
-// 04 · Investir — escolher fundo
+// 04 · Investir — escolher fundo (Figma 65:7241)
 export default {
   title: 'Investir',
-  render: () => `<main class="screen tabbed soft">
-    <div class="pad">
-      <div class="title-row"><h1>Investir</h1>
-        <details class="pop"><summary class="link small">${icon('info', 18)} O que é cota?</summary>
-          <p class="pop-body">Cota é um pedacinho do fundo. O valor que você investe é dividido pelo preço da cota do dia — e as cotas ficam no seu CPF.</p></details></div>
-      <label class="search">${icon('search', 20)}<span class="sr-only">Buscar fundo</span><input id="q" type="search" placeholder="Buscar fundo pelo nome" autocomplete="off"></label>
+  render: (s) => `<main class="screen">
+    ${statusBar()}
+    <div class="body top">
+      <div class="title-row"><h1 class="t26">Investir</h1>
+        <details class="pop"><summary>${fig('info-2')} O que é cota?</summary>
+          <p class="pop-body">Cota é um pedacinho do fundo. O valor que você investe é dividido pelo preço da cota do dia — e as cotas ficam registradas no seu CPF.</p></details></div>
+      <label class="search">${fig('busca')}<span class="sr-only">Buscar fundo</span><input id="q" type="search" placeholder="Buscar fundo pelo nome" autocomplete="off"></label>
       <div class="chips" role="radiogroup" aria-label="Filtrar fundos">${CHIPS.map(([k, l], i) => `<button class="chip${i ? '' : ' on'}" role="radio" aria-checked="${!i}" data-f="${k}">${l}</button>`).join('')}</div>
-      <ul class="funds">${FUNDS.map(card).join('')}</ul>
-      <p class="empty muted" hidden>Nenhum fundo encontrado.</p>
+      <ul class="funds">${FUNDS.map((f) => card(f, f.id === s.order.fund)).join('')}</ul>
+      <p class="empty" hidden>Nenhum fundo encontrado.</p>
+      <div class="spacer-island"></div>
     </div>
-    ${island('investir')}
+    ${island('investir', true)}
   </main>`,
   mount(root, state, _p, { go, save }) {
     let filter = 'todos';
@@ -34,7 +36,7 @@ export default {
     const apply = () => {
       const term = q.value.trim().toLowerCase();
       let n = 0;
-      root.querySelectorAll('.fund').forEach((li) => {
+      root.querySelectorAll('.fund-card').forEach((li) => {
         const ok = (filter === 'todos' || li.dataset.tags.includes(filter)) && li.dataset.name.includes(term);
         li.hidden = !ok; n += ok;
       });

@@ -8,7 +8,7 @@ import invest from './screens/invest.js';
 import amount from './screens/amount.js';
 import payment from './screens/payment.js';
 import review from './screens/review.js';
-import pix from './screens/pix.js';
+import pix, { pixExpired } from './screens/pix.js';
 import processing from './screens/processing.js';
 import receipt from './screens/receipt.js';
 import portfolio from './screens/portfolio.js';
@@ -24,6 +24,7 @@ const routes = {
   '/pagamento': payment,
   '/resumo': review,
   '/pix': pix,
+  '/pix-expirou': pixExpired,
   '/processando': processing,
   '/comprovante': receipt,
   '/cotas': portfolio,
@@ -57,6 +58,7 @@ function render() {
     if (typeof cleanup === 'function') cleanup();
     app.innerHTML = screen.render(state, params);
     window.scrollTo(0, 0);
+    app.scrollTop = 0;
     cleanup = screen.mount?.(app, state, params, { go, save, rerender: render }) || null;
     // foco no título para leitores de tela a cada troca de tela
     const h1 = app.querySelector('h1');

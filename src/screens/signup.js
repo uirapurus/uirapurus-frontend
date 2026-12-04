@@ -1,8 +1,8 @@
-import { header, note, esc } from '../ui.js';
+import { statusBar, header, aviso, fig, esc } from '../ui.js';
 
 const mask = {
   cpf: (v) => v.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'),
-  date: (v) => v.replace(/\D/g, '').slice(0, 8).replace(/(\d{2})(\d)/, '$1/$2').replace(/(\d{2})(\d)/, '$1/$2'),
+  birth: (v) => v.replace(/\D/g, '').slice(0, 8).replace(/(\d{2})(\d)/, '$1/$2').replace(/(\d{2})(\d)/, '$1/$2'),
   phone: (v) => v.replace(/\D/g, '').slice(0, 11).replace(/^(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d{1,4})$/, '$1-$2'),
 };
 
@@ -13,40 +13,39 @@ function validCpf(cpf) {
   return dv(9) === +d[9] && dv(10) === +d[10];
 }
 
-const field = (id, label, attrs, value = '', half = false) => `<div class="field${half ? ' half' : ''}">
+const field = (id, label, attrs, value = '') => `<div class="field">
   <label for="${id}">${label}</label>
-  <input id="${id}" name="${id}" value="${esc(value)}" ${attrs} aria-describedby="${id}-err">
+  <div class="box"><input id="${id}" name="${id}" value="${esc(value)}" placeholder=" " ${attrs} aria-describedby="${id}-err">${id === 'cpf' ? fig('validado-2', '', 'ok') : ''}</div>
   <p class="err" id="${id}-err" aria-live="polite"></p></div>`;
 
-// 01.1 · Cadastro
+// 01.1 · Cadastro (Figma 65:6930)
 export default {
   title: 'Crie sua conta',
   render: (s) => `<main class="screen">
-    ${header({ back: '/' })}
-    <div class="pad">
-      <h1>Crie sua conta</h1>
-      <p class="muted">Só o essencial para começar a investir.</p>
-      <form id="f" class="form" novalidate>
+    ${statusBar()}${header({ back: '/' })}
+    <form id="f" class="form" novalidate>
+      <div class="body" style="gap:16px">
+        <div style="margin:24px 0 8px"><h1 class="t24">Crie sua conta</h1><p class="sub">Só o essencial para começar a investir.</p></div>
         ${field('name', 'Nome completo', 'autocomplete="name" required', s.user.name)}
-        ${field('cpf', 'CPF', 'inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required', s.user.cpf)}
-        <div class="field-row">
-          ${field('birth', 'Data de nascimento', 'inputmode="numeric" autocomplete="bday" placeholder="dd/mm/aaaa" required', '', true)}
-          ${field('phone', 'Celular', 'type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(00) 00000-0000" required', '', true)}
+        ${field('cpf', 'CPF', 'inputmode="numeric" autocomplete="off" required', s.user.cpf)}
+        <div class="row2">
+          ${field('birth', 'Data de nascimento', 'inputmode="numeric" autocomplete="bday" required', s.user.birth || '14/03/1971')}
+          ${field('phone', 'Celular', 'type="tel" inputmode="numeric" autocomplete="tel-national" required', s.user.phone || '(19) 99876-5432')}
         </div>
         ${field('email', 'E-mail', 'type="email" autocomplete="email" required', s.user.email)}
-        ${note('Seu CPF garante', 'que as cotas fiquem registradas no seu nome.', 'shield')}
-        <label class="check"><input type="checkbox" id="terms" required><span>Li e aceito os <a class="link" href="#/em-breve?t=Termos de uso">Termos de uso</a> e a <a class="link" href="#/em-breve?t=Política de privacidade">Política de privacidade</a>.</span></label>
+        <div style="margin:8px 0">${aviso('escudo', 'Seu CPF garante que as cotas', 'fiquem registradas no seu nome.')}</div>
+        <label class="check"><input type="checkbox" id="terms" checked><span>Li e aceito os <a href="#/em-breve?t=Termos de uso">Termos de uso</a> e a <a href="#/em-breve?t=Política de privacidade">Política de privacidade</a>.</span></label>
         <p class="err" id="terms-err" aria-live="polite"></p>
-        <div class="cta"><button class="btn primary" type="submit">Criar conta</button></div>
-      </form>
-    </div>
+      </div>
+      <div class="cta"><button class="btn pri" type="submit">Criar conta</button></div>
+    </form>
   </main>`,
   mount(root, state, _p, { go, save }) {
     const f = root.querySelector('#f');
-    for (const k of ['cpf', 'birth', 'phone']) {
-      const m = mask[k === 'birth' ? 'date' : k];
-      f[k].addEventListener('input', (e) => { e.target.value = m(e.target.value); });
-    }
+    const ok = root.querySelector('.ok');
+    const paintCpf = () => { ok.hidden = !validCpf(f.cpf.value); };
+    for (const k of ['cpf', 'birth', 'phone']) f[k].addEventListener('input', (e) => { e.target.value = mask[k](e.target.value); if (k === 'cpf') paintCpf(); });
+    paintCpf();
     const checks = {
       name: (v) => v.trim().split(/\s+/).length >= 2 || 'Digite nome e sobrenome.',
       cpf: (v) => validCpf(v) || 'CPF inválido. Confira os números.',
@@ -64,11 +63,10 @@ export default {
         root.querySelector(`#${k}-err`).textContent = msg;
         if (msg && !first) first = f[k];
       }
-      const terms = f.terms.checked;
-      root.querySelector('#terms-err').textContent = terms ? '' : 'Aceite os termos para continuar.';
-      if (!terms && !first) first = f.terms;
+      root.querySelector('#terms-err').textContent = f.terms.checked ? '' : 'Aceite os termos para continuar.';
+      if (!f.terms.checked && !first) first = f.terms;
       if (first) return first.focus();
-      state.user = { name: f.name.value.trim(), email: f.email.value.trim(), cpf: f.cpf.value };
+      state.user = { name: f.name.value.trim(), email: f.email.value.trim(), cpf: f.cpf.value, birth: f.birth.value, phone: f.phone.value };
       save();
       go('/codigo');
     });

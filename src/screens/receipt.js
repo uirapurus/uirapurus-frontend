@@ -1,40 +1,40 @@
-import { icon } from '../ui.js';
+import { statusBar, detail } from '../ui.js';
 import { fund, FX, methodLabel } from '../state.js';
 import { money, quotas, dateTime, maskCpf } from '../format.js';
 
-// 11 · Comprovante
+// 11 · Comprovante (Figma 65:7605)
 export default {
   title: 'Comprovante',
   guard: (s) => (s.lastReceipt ? null : '/inicio'),
   render(s) {
-    const r = s.lastReceipt, f = fund(r.fund);
+    const r = s.lastReceipt;
     const rows = [
-      ['Você pagou', `${money(r.amount)} · ${methodLabel(r.method)}`],
-      ['Fundo', f.name],
+      ['Você pagou', `${money(r.amount)} · ${methodLabel(r.method)}`, true],
       ['Câmbio usado', `US$ 1 = ${money(FX)}`],
       ['Taxas e impostos', money(0)],
       ['Finalidade', 'Investimento no exterior'],
       ['Data', dateTime(r.at)],
       ['CPF', maskCpf(s.user.cpf)],
-      ['Comprovante nº', r.no],
+      ['Nº do comprovante', r.no],
     ];
-    const fast = r.secs != null && r.secs <= 60;
-    return `<main class="screen receipt">
-      <div class="pad grow center-col">
-        <span class="success" aria-hidden="true">${icon('check', 40)}</span>
-        <h1>Investimento concluído!</h1>
-        ${r.secs != null ? `<p class="pill ${fast ? 'ok' : ''}">${icon('clock', 16)} Feito em ${r.secs} s${fast ? ' · menos de 1 minuto' : ''}</p>` : ''}
-        <section class="card full" aria-label="Comprovante">
-          <p class="muted small">Você agora tem</p>
-          <p class="big-value sm left">${quotas(r.quotas)}</p>
-          <hr class="dashed">
-          <dl class="kvs">${rows.map(([k, v], i) => `<div class="kv${i ? '' : ' strong'}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    return `<main class="screen rcpt">
+      ${statusBar()}
+      <div class="body">
+        <img class="success" src="figma/confirmado-72.svg" width="72" height="72" alt="">
+        <h1 class="t24">Investimento concluído!</h1>
+        ${r.secs != null ? `<p class="done-pill">Feito em ${r.secs} s</p>` : ''}
+        <section class="card" aria-label="Comprovante">
+          <p class="have">Você agora tem</p>
+          <p>${quotas(r.quotas)}</p>
+          <div class="dash" aria-hidden="true"></div>
+          <dl>${rows.map(([k, v, b]) => detail(k, v, b)).join('')}</dl>
+          <p class="sr-only">Fundo: ${fund(r.fund).name}</p>
         </section>
-        <a class="link" href="#/em-breve?t=Registro público">Ver registro público da operação ${icon('ext', 16)}</a>
+        <a class="pub" href="#/em-breve?t=Registro público">Ver registro público da operação ↗</a>
       </div>
       <div class="cta">
-        <a class="btn primary" href="#/cotas">Ver minhas cotas</a>
-        <button class="btn text" id="share">${icon('share', 20)} Compartilhar comprovante</button>
+        <a class="btn pri" href="#/cotas">Ver minhas cotas</a>
+        <button class="btn txt" id="share">Compartilhar comprovante (PDF)</button>
       </div>
     </main>`;
   },
