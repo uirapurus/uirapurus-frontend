@@ -1,4 +1,4 @@
-import { statusBar, lina, spinner, fig } from '../ui.js';
+import { statusBar, lina, spinner, fig, checkIcon } from '../ui.js';
 import { settle, fund, methodLabel } from '../state.js';
 import { money } from '../format.js';
 
@@ -32,8 +32,11 @@ export default {
     const t0 = state.order.startedAt || Date.now();
     const show = () => { secs.textContent = `${Math.max(1, Math.round((Date.now() - t0) / 1000))} s`; };
     const set = (n) => lis.forEach((li, i) => {
-      li.className = i < n ? 'done' : i === n ? 'active' : 'todo';
-      li.querySelector('.ic').innerHTML = i < n ? fig('confirmado-32') : i === n ? spinner(26) : fig('etapa-pendente');
+      const st = i < n ? 'done' : i === n ? 'active' : 'todo';
+      if (li.className !== st) { // só mexe no que mudou, para a animação de cada etapa tocar uma vez
+        li.className = st;
+        li.querySelector('.ic').innerHTML = st === 'done' ? checkIcon(32) : st === 'active' ? spinner(26) : fig('etapa-pendente');
+      }
       // a descrição só aparece em etapas já iniciadas, como no Figma
       li.querySelector('.s').hidden = i > n || (i === 2 && n < 3);
     });

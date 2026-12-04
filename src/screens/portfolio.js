@@ -1,4 +1,4 @@
-import { statusBar, island, fundLogo, fig } from '../ui.js';
+import { statusBar, island, fundLogo, fig, countUp } from '../ui.js';
 import { portfolio as pf, FX, fund } from '../state.js';
 import { money, dollars, quotas, signed, hidden, shortDate } from '../format.js';
 
@@ -6,12 +6,13 @@ const COLORS = ['var(--floresta)', 'var(--orvalho)', 'var(--ambar)', 'var(--sol)
 const R = 44, C = 2 * Math.PI * R;
 const donut = (parts) => {
   let off = 0;
-  return `<svg viewBox="0 0 108 108" aria-hidden="true">${parts.map(({ v, c }) => {
+  // a máscara circular é revelada no sentido horário (ver .donut-mask no CSS)
+  return `<svg viewBox="0 0 108 108" aria-hidden="true"><defs><mask id="donut-m" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108"><circle class="donut-mask" cx="54" cy="54" r="${R}" fill="none" stroke="#fff" stroke-width="24" stroke-dasharray="${C} ${C}"/></mask></defs><g mask="url(#donut-m)">${parts.map(({ v, c }) => {
     const gap = parts.length > 1 ? 2 : 0;
     const s = `<circle cx="54" cy="54" r="${R}" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${Math.max(0, v * C - gap)} ${C}" stroke-dashoffset="${-off}"/>`;
     off += v * C;
     return s;
-  }).join('')}</svg>`;
+  }).join('')}</g></svg>`;
 };
 
 // 12 · Minhas cotas (Figma 65:7853)
@@ -37,7 +38,7 @@ export default {
       <div class="body top">
         <h1 class="t26">Minhas cotas</h1>
         <p style="margin-top:24px;font-size:13px;font-weight:500" class="op7">Patrimônio total</p>
-        <div class="total-row"><p class="total">${hidden(money(p.value), h)}</p><span class="gain">${h ? '••••' : signed(p.gain)}</span></div>
+        <div class="total-row"><p class="total" id="total">${hidden(money(p.value), h)}</p><span class="gain">${h ? '••••' : signed(p.gain)}</span></div>
         <p class="note12" style="font-weight:500">≈ ${h ? 'US$ ••••' : dollars(p.value / FX)} · câmbio de hoje</p>
 
         <div class="charts" id="charts" tabindex="0" aria-label="Gráficos (arraste para o lado)">
@@ -67,7 +68,7 @@ export default {
         <p class="swipe">Arraste para o lado: distribuição · evolução · vs. CDI</p>
 
         <div class="sec-row" style="margin-top:24px"><h2 class="h15">Seus fundos</h2><a class="link" href="#/em-breve?t=Saldo por moeda">Ver por moeda ›</a></div>
-        <ul class="list">${p.rows.map((r) => `<li><a class="row-card" href="#/em-breve?t=${encodeURIComponent(r.f.name)}">${fundLogo(r.f)}
+        <ul class="list">${p.rows.map((r) => `<li><a class="row-card" href="#/resgatar?id=${r.f.id}">${fundLogo(r.f)}
           <div><p class="fi-name">${r.f.name}</p><p class="fi-sub">${quotas(r.quotas)}</p></div>
           <p class="v">${hidden(money(r.value), h)}</p>${fig('seta')}</a></li>`).join('')}</ul>
 
@@ -81,9 +82,18 @@ export default {
       ${island('cotas')}
     </main>`;
   },
-  mount(root) {
+  mount(root, state, _p, { animate }) {
     const track = root.querySelector('#charts');
     if (!track) return;
+    if (animate && !state.hide) countUp(root.querySelector('#total'), pf().value, money, 900);
+    // cada gráfico se desenha quando aparece (o primeiro já na entrada; os outros ao arrastar)
+    const charts = [...root.querySelectorAll('.chart')];
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      }), { root: track, threshold: 0.6 });
+      charts.forEach((c) => io.observe(c));
+    } else charts.forEach((c) => c.classList.add('in'));
     const dots = [...root.querySelectorAll('#dots button')];
     const step = 326; // card 300 + gap 26
     dots.forEach((d, i) => d.addEventListener('click', () => track.scrollTo({ left: i * step, behavior: 'smooth' })));

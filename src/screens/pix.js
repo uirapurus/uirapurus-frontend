@@ -24,7 +24,12 @@ export default {
     const o = state.order;
     const left = root.querySelector('#left');
     root.querySelector('#copy').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(pixCode(o)); toast('Código Pix copiado!'); }
+      try {
+        await navigator.clipboard.writeText(pixCode(o)); toast('Código Pix copiado!');
+        const b = root.querySelector('#copy');
+        b.classList.add('copied'); b.textContent = 'Copiado ✓';
+        clearTimeout(b._h); b._h = setTimeout(() => { b.classList.remove('copied'); b.textContent = 'Copiar código Pix'; }, 1800);
+      }
       catch { toast('Não foi possível copiar. Tente de novo.'); }
     });
     root.querySelector('#paid').addEventListener('click', () => go('/processando', true));
@@ -32,6 +37,7 @@ export default {
       const s = Math.round((o.pixExpires - Date.now()) / 1000);
       if (s <= 0) { clearInterval(t); go('/pix-expirou', true); return; }
       left.textContent = mmss(s);
+      left.parentElement.classList.toggle('low', s <= 60);
     };
     const t = setInterval(tick, 1000);
     tick();

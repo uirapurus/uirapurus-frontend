@@ -76,3 +76,32 @@ export function toast(msg) {
   clearTimeout(t._h);
   t._h = setTimeout(() => t.classList.remove('show'), 2200);
 }
+
+/** Respeita "reduzir movimento" do sistema. */
+export const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Check de confirmação inline (mesmos traços do Figma), com o V desenhando sozinho. */
+export const checkIcon = (size = 32) => size === 72
+  ? `<svg class="chk xl" width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#3DDC97"/><path d="M19.8 36L30.6 46.8L52.2 25.2" pathLength="1" stroke="#0E2A23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  : `<svg class="chk" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0E2A23"/><path d="M8.8 16L13.6 20.8L23.2 11.2" pathLength="1" stroke="#F6F3EC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/** Faz um número "contar" até o valor final. Escreve o texto inicial na hora (sem piscar). */
+export function countUp(el, to, fmt, ms = 800) {
+  if (!el) return;
+  if (reduceMotion() || !isFinite(to) || to === 0) { el.textContent = fmt(to); return; }
+  el.textContent = fmt(0);
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / ms);
+    el.textContent = fmt(to * (1 - Math.pow(1 - k, 4))); // ease-out
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/** Reinicia uma animação CSS de classe (ex.: bump, shake) no elemento. */
+export function replay(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}

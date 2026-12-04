@@ -1,13 +1,18 @@
-import { statusBar, detail } from '../ui.js';
+import { statusBar, detail, checkIcon } from '../ui.js';
 import { fund, FX, methodLabel } from '../state.js';
 import { money, quotas, dateTime, maskCpf } from '../format.js';
 
 // 11 · Comprovante (Figma 65:7605)
 export default {
   title: 'Comprovante',
-  guard: (s) => (s.lastReceipt ? null : '/inicio'),
-  render(s) {
-    const r = s.lastReceipt;
+  guard: (s, params) => {
+    const n = params?.get?.('n');
+    const r = n ? (s.receipts || []).find((x) => x.no === n) : s.lastReceipt;
+    return r ? null : '/inicio';
+  },
+  render(s, params) {
+    const n = params?.get?.('n');
+    const r = n ? (s.receipts || []).find((x) => x.no === n) : s.lastReceipt;
     const rows = [
       ['Você pagou', `${money(r.amount)} · ${methodLabel(r.method)}`, true],
       ['Câmbio usado', `US$ 1 = ${money(FX)}`],
@@ -20,12 +25,12 @@ export default {
     return `<main class="screen rcpt">
       ${statusBar()}
       <div class="body">
-        <img class="success" src="figma/confirmado-72.svg" width="72" height="72" alt="">
-        <h1 class="t24">Investimento concluído!</h1>
+        <span class="success-wrap">${checkIcon(72)}</span>
+        <h1 class="t24">${r.kind === 'redeem' ? 'Resgate solicitado' : 'Investimento concluído!'}</h1>
         ${r.secs != null ? `<p class="done-pill">Feito em ${r.secs} s</p>` : ''}
         <section class="card" aria-label="Comprovante">
-          <p class="have">Você agora tem</p>
-          <p>${quotas(r.quotas)}</p>
+          <p class="have">${r.kind === 'redeem' ? 'Você resgatou' : 'Você agora tem'}</p>
+          <p>${r.kind === 'redeem' ? money(r.amount) : quotas(r.quotas)}</p>
           <div class="dash" aria-hidden="true"></div>
           <dl>${rows.map(([k, v, b]) => detail(k, v, b)).join('')}</dl>
           <p class="sr-only">Fundo: ${fund(r.fund).name}</p>

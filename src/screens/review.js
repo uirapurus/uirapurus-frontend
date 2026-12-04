@@ -1,4 +1,4 @@
-import { statusBar, header, aviso, fundItem, detail, fig } from '../ui.js';
+import { statusBar, header, aviso, fundItem, detail, fig, reduceMotion } from '../ui.js';
 import { fund, FX, methodLabel } from '../state.js';
 import { money, quotas } from '../format.js';
 
@@ -57,16 +57,24 @@ export default {
     if (dlg) {
       const scrim = root.querySelector('#scrim'), bio = root.querySelector('#bio'), opener = root.querySelector('#go');
       const onKey = (e) => { if (e.key === 'Escape') open(false); };
+      let closing = null;
       open = (on) => {
-        dlg.hidden = scrim.hidden = !on;
-        if (on) { document.addEventListener('keydown', onKey); dlg.focus({ preventScroll: true }); }
-        else { document.removeEventListener('keydown', onKey); opener.focus(); }
+        clearTimeout(closing);
+        dlg.classList.remove('out'); scrim.classList.remove('out');
+        if (on) {
+          dlg.hidden = scrim.hidden = false;
+          document.addEventListener('keydown', onKey); dlg.focus({ preventScroll: true });
+        } else {
+          document.removeEventListener('keydown', onKey); opener.focus();
+          dlg.classList.add('out'); scrim.classList.add('out');
+          closing = setTimeout(() => { dlg.hidden = scrim.hidden = true; dlg.classList.remove('out'); scrim.classList.remove('out'); }, reduceMotion() ? 0 : 240);
+        }
       };
       root.querySelector('#cancel').addEventListener('click', () => open(false));
       scrim.addEventListener('click', () => open(false));
       bio.addEventListener('click', () => {
         bio.classList.add('ok');
-        setTimeout(() => { open(false); go('/processando', true); }, 650);
+        setTimeout(() => go('/processando', true), 650);
       });
       return () => document.removeEventListener('keydown', onKey);
     }

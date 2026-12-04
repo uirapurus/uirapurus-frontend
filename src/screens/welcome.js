@@ -1,4 +1,4 @@
-import { statusBar } from '../ui.js';
+import { statusBar, spinner } from '../ui.js';
 
 // 01 · Boas-vindas (Figma 65:6904)
 export default {
@@ -15,7 +15,7 @@ export default {
     const b = root.querySelector('#entrar');
     b.addEventListener('click', () => {
       b.disabled = true;
-      b.textContent = 'Entrando…';
+      b.innerHTML = `${spinner(20)}Entrando…`;
       setTimeout(() => go('/inicio'), 500); // Face ID pula a tela 02
     });
   },

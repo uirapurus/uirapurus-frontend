@@ -9,7 +9,7 @@ const card = (f, sel) => `<li class="fund-card${sel ? ' sel' : ''}" data-tags="$
   <div class="fc-head">${fundLogo(f)}<div><h2 class="fc-name">${f.name}</h2><p class="fc-about">${f.about}</p></div></div>
   <p class="fc-meta"><span class="risk"><span>Risco ${f.risk}</span></span><span>Cota ${money(f.quota)} · ${pct(f.y12)} em 12 meses</span></p>
   <div class="fc-btns">
-    <a class="btn sec sm" href="#/simular">Simular</a>
+    <a class="btn sec sm" data-sim="${f.id}">Simular</a>
     <button class="btn pri sm" data-invest="${f.id}" aria-label="Investir no ${f.name}">Investir</button>
   </div></li>`;
 
@@ -51,6 +51,13 @@ export default {
       apply();
     });
     root.querySelector('.funds').addEventListener('click', (e) => {
+      const sim = e.target.closest('[data-sim]');
+      if (sim) {
+        state.sim = { fund: sim.dataset.sim, amount: state.sim?.amount || 500, years: state.sim?.years || 1 };
+        save();
+        go('/simular/nova');
+        return;
+      }
       const b = e.target.closest('[data-invest]');
       if (!b) return;
       const keep = state.order.status === 'draft' ? state.order.amount : 500;

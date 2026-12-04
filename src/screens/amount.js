@@ -1,4 +1,4 @@
-import { statusBar, header, fundItem } from '../ui.js';
+import { statusBar, header, fundItem, replay } from '../ui.js';
 import { fund, FX, MIN, MAX } from '../state.js';
 import { money, dollars, quotas } from '../format.js';
 
@@ -38,13 +38,19 @@ export default {
     const val = root.querySelector('#val'), conv = root.querySelector('#conv'), hint = root.querySelector('#hint'), btn = root.querySelector('#go');
     if (!state.order.startedAt) { state.order.startedAt = Date.now(); save(); }
 
+    let lastTxt = txt, wasError = false;
     const paint = () => {
       const n = toNum(txt);
       val.textContent = show(txt);
       conv.textContent = `≈ ${quotas(n / f.quota)} · ${dollars(n / FX)}`;
       const high = n > MAX, low = n < MIN;
       hint.textContent = high ? `Máximo de ${money(MAX)} por operação Pix.` : `Mínimo ${short(MIN)} · sem taxa de entrada`;
-      hint.classList.toggle('error', (low && n > 0) || high);
+      const err = (low && n > 0) || high;
+      hint.classList.toggle('error', err);
+      if (err && !wasError) replay(hint, 'shake');
+      wasError = err;
+      if (txt !== lastTxt) replay(val, 'bump');
+      lastTxt = txt;
       btn.disabled = low || high;
       root.querySelectorAll('.presets button').forEach((c) => c.classList.toggle('on', +c.dataset.v === n));
     };

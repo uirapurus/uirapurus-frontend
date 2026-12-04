@@ -1,4 +1,4 @@
-import { statusBar, header, lina, fig, esc } from '../ui.js';
+import { statusBar, header, lina, fig, esc, replay } from '../ui.js';
 
 // 02 · Código do e-mail (Figma 65:6995)
 export default {
@@ -22,10 +22,13 @@ export default {
     const input = root.querySelector('#otp');
     const boxes = [...root.querySelectorAll('.otp-boxes span')];
     const btn = root.querySelector('#go');
+    let prev = 0;
     const paint = () => {
       const v = input.value;
       const focused = document.activeElement === input;
       boxes.forEach((b, i) => { b.textContent = v[i] || ''; b.classList.toggle('active', focused && i === Math.min(v.length, 5)); });
+      if (v.length > prev) replay(boxes[v.length - 1], 'typed');
+      prev = v.length;
       btn.disabled = v.length !== 6;
     };
     input.addEventListener('input', () => {

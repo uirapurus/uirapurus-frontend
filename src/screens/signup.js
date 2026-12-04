@@ -1,4 +1,4 @@
-import { statusBar, header, aviso, fig, esc } from '../ui.js';
+import { statusBar, header, aviso, fig, esc, replay } from '../ui.js';
 
 const mask = {
   cpf: (v) => v.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'),
@@ -61,7 +61,7 @@ export default {
         const msg = r === true ? '' : r;
         f[k].setAttribute('aria-invalid', msg ? 'true' : 'false');
         root.querySelector(`#${k}-err`).textContent = msg;
-        if (msg && !first) first = f[k];
+        if (msg) { replay(f[k].closest('.box'), 'shake'); if (!first) first = f[k]; }
       }
       root.querySelector('#terms-err').textContent = f.terms.checked ? '' : 'Aceite os termos para continuar.';
       if (!f.terms.checked && !first) first = f.terms;
