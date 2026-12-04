@@ -1,4 +1,5 @@
-import { statusBar, header, aviso, lina, spinner, toast } from '../ui.js';
+import '../css/compra.css';
+import { statusBar, header, aviso, lina, spinner, toast, countUp } from '../ui.js';
 import { mmss, money } from '../format.js';
 
 const pixCode = (o) => `00020126580014br.gov.bcb.pix0136uirapurus-demo-${o.id.toLowerCase()}5204000053039865406${o.amount.toFixed(2)}5802BR5909UIRAPURUS6009SAO PAULO62070503***6304DEMO`;
@@ -11,7 +12,7 @@ export default {
     ${statusBar()}${header({ title: 'Pagar com Pix', back: '/resumo', progress: 90 })}
     <div class="body">
       <h1 class="sr-only">Pague com Pix</h1>
-      <p class="pix-val">${money(s.order.amount)}</p>
+      <p class="pix-val" id="pv">${money(s.order.amount)}</p>
       <p class="exp" aria-live="off">Expira em <span id="left">10:00</span></p>
       <div class="qr"><img src="figma/qr-code-pix.svg" width="160" height="160" alt="QR Code Pix (demonstração)"></div>
       <p class="scan">Abra o app do seu banco e escaneie</p>
@@ -20,8 +21,12 @@ export default {
     </div>
     <div class="cta"><button class="btn demo" id="paid"><span>Simular pagamento (só na demo)</span></button></div>
   </main>`,
-  mount(root, state, _p, { go }) {
+  mount(root, state, _p, { go, animate }) {
     const o = state.order;
+    if (animate) {
+      const pv = root.querySelector('#pv');
+      countUp(pv, o.amount, money, 700);
+    }
     const left = root.querySelector('#left');
     root.querySelector('#copy').addEventListener('click', async () => {
       try {

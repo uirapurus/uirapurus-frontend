@@ -1,0 +1,140 @@
+/* simular — estilos específicos deste grupo de telas (importado pelos módulos de tela)
+   15 Simular (65:8182) · 15.1 Escolher fundo (65:7736) · 15.2 Resultado (65:8298)
+   Tema "simulação": moldura tracejada Canto 4 px, botões e seleções em Canto. */
+
+/* ---------- moldura do modo simulação (fica parada entre as telas 15 / 15.1 / 15.2) ---------- */
+.sim-frame {
+  position: fixed; z-index: 30; pointer-events: none; overflow: visible;
+  top: 4px; bottom: 4px; left: 0; right: 0; margin: 0 auto;
+  width: min(calc(100% - 8px), 432px); height: calc(100% - 8px);
+}
+/* traço 4 px tracejado (12/8) por dentro do retângulo, raio externo 40 */
+.sim-frame rect { x: 2px; y: 2px; width: calc(100% - 4px); height: calc(100% - 4px); rx: 38px; ry: 38px; fill: none; stroke: var(--canto); stroke-width: 4px; stroke-dasharray: 12 8; }
+.screen > .sim-frame { animation: s-fade .34s var(--ease-out) backwards; }
+.screen > .sim-frame.stay { animation: none; }
+
+.sim .fund-logo { border-radius: 10px; }
+.sim .sf-txt { display: flex; flex-direction: column; min-width: 0; }
+.sim .sf-name { font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sim .sf-sub { font-size: 12px; line-height: 20px; font-weight: 500; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Botão · Tipo=Simulação (Canto) */
+.btn.sim-btn { background: var(--canto); color: var(--nevoa); font-weight: 700; }
+
+/* ---------- 15 · Simular ---------- */
+.sim-mode { display: flex; align-items: center; gap: 14.5px; height: 64px; margin-top: 24px; padding: 0 16px 0 18px; border: 1.5px solid var(--canto); border-radius: 16px; color: var(--canto); flex: none; }
+.sim-mode img { flex: none; }
+.sim-mode p { display: flex; flex-direction: column; }
+.sim-mode strong { font-size: 15px; line-height: 20px; font-weight: 800; }
+.sim-mode span { font-size: 13px; line-height: 20px; font-weight: 500; }
+
+.sim-step { display: flex; align-items: center; gap: 8px; margin-top: 32px; font-size: 16px; line-height: 24px; font-weight: 800; }
+.sim-step > span { width: 24px; height: 24px; flex: none; background: url('/figma/circulo-canto.svg') center / 24px 24px; color: var(--nevoa); font-size: 13px; line-height: 24px; font-weight: 800; text-align: center; }
+.sim-step label { cursor: text; }
+
+.sim-fund { display: flex; align-items: center; gap: 12px; height: 64px; margin-top: 12px; padding: 0 14.5px 0 14.5px; border: 1.5px solid var(--neblina); border-radius: 16px; }
+.sim-fund .sf-txt { flex: 1; }
+.sf-go { flex: none; margin-left: auto; color: var(--canto); font-size: 13px; line-height: 64px; font-weight: 700; }
+
+.sim-amt { position: relative; height: 56px; margin-top: 12px; border: 2px solid var(--grafite); border-radius: 16px; transition: border-color .2s; }
+.sim-amt input { display: block; width: 100%; height: 100%; padding: 0 14px; border: 0; outline: 0; background: transparent; color: var(--grafite); caret-color: var(--floresta); font-size: 24px; line-height: 52px; font-weight: 800; font-variant-numeric: tabular-nums; border-radius: 14px; }
+.sim-amt:has(input:focus-visible) { outline: 3px solid var(--canto); outline-offset: 2px; }
+.sim-amt.bad { border-color: var(--vermelho); }
+.sim-amt.bump { animation: bump .22s ease-out; }
+.sim-amt.shake { animation: shake .35s ease-in-out; }
+.sim-err:not(:empty) { margin-top: 8px; }
+
+.sim-presets { display: flex; gap: 8px; margin-top: 12px; }
+.sim-presets button { flex: 1; min-width: 0; height: 40px; border-radius: 20px; border: 1.5px solid var(--neblina); background: var(--nevoa); font-size: 13px; line-height: 37px; font-weight: 700; text-align: center; white-space: nowrap; transition: transform .15s var(--ease-out), background-color .2s, border-color .2s, color .2s; }
+.sim-presets button.on { background: var(--floresta); border-color: var(--floresta); color: var(--nevoa); }
+.sim-presets button:active { transform: scale(.96); }
+
+/* Seletor de prazo: o fundo da opção ativa desliza */
+.sim-seg { position: relative; display: flex; height: 48px; margin-top: 12px; padding: 4px; border-radius: 24px; background: var(--neblina); }
+.sim-seg > i { position: absolute; left: 4px; top: 4px; width: calc((100% - 8px) / 4); height: 40px; border-radius: 20px; background: var(--nevoa); border: 1.5px solid var(--floresta); transform: translateX(calc(var(--k, 0) * 100%)); transition: transform .4s var(--ease-out); }
+.sim-seg button { position: relative; flex: 1; min-width: 0; height: 40px; border-radius: 20px; text-align: center; font-size: 14px; line-height: 40px; font-weight: 500; color: rgb(27 31 29 / 70%); transition: color .2s, font-weight .2s; white-space: nowrap; }
+.sim-seg button.on { color: var(--floresta); font-weight: 700; }
+.sim-seg button:active { transform: scale(.96); }
+
+.sim-hub .sim-btn { margin-top: 32px; font-size: 17px; flex: none; }
+.sim-spacer { height: 32px; flex: none; }
+/* a ilha fica 26 px acima da borda (como no Figma) mesmo quando a tela não rola */
+.sim-hub .island { margin-bottom: calc(26px + env(safe-area-inset-bottom)); }
+
+/* entrada em cascata dos blocos */
+.sim-mode, .sim-sec, .sim-hub .sim-btn { animation: var(--rise-name, rise) .45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms + 160ms); }
+.sim-mode { --i: -1; }
+.sim-hub .sim-btn { --i: 3; }
+
+/* ---------- 15.1 · Escolher fundo ---------- */
+.sim-choose .hd-btn img { width: auto; height: auto; }
+.sim-search { margin-top: 26px; padding: 0 17.5px; }
+.sim-search img { width: 18.8px; height: 18.8px; margin: 0 2.6px; flex: none; }
+.sim-search input { font-size: 14px; }
+
+.sim-filters { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.sim-filters::-webkit-scrollbar { display: none; }
+.sim-chips { display: flex; gap: 8px; }
+.sim-fbtn { flex: none; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 25px 0 16px; border: 1.5px solid var(--grafite); border-radius: 16px; font-size: 13px; line-height: 29px; font-weight: 700; transition: transform .15s var(--ease-out), border-color .2s, color .2s; }
+.sim-fbtn img { width: 17.8px; height: 17px; margin: -.9px; flex: none; }
+.sim-fbtn.on { border-color: var(--canto); color: var(--canto); }
+.sim-fbtn:active { transform: scale(.96); }
+
+.sim-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; font-size: 13px; line-height: 20px; font-weight: 700; }
+.sim-meta p { opacity: .7; }
+.sim-meta button { font-weight: 700; }
+
+.sim-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.sim-pick { position: relative; display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 14.5px; border: 1.5px solid var(--neblina); border-radius: 16px; cursor: pointer; transition: transform .15s var(--ease-out), border-color .2s; }
+.sim-pick.on { border: 2px solid var(--canto); padding: 0 14px; }
+.sim-pick:active { transform: scale(.98); }
+.sim-pick .sf-txt { flex: 1; }
+.sim-pick .sf-name { font-size: 14.5px; }
+.sim-pick input, .sim-sort input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.sim-radio { width: 24px; height: 24px; flex: none; background: url('/figma/radio-off.svg') center / 24px; border-radius: 50%; }
+input:checked + .sim-radio { background-image: url('/figma/radio-on-simulacao.svg'); animation: var(--pop-name, pop) .35s var(--spring); }
+input:focus-visible + .sim-radio { outline: 3px solid var(--canto); outline-offset: 2px; }
+.sim-list > li { animation: var(--rise-name, rise) .45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 55ms + 140ms); }
+.sim-choose .cta { background: linear-gradient(to bottom, rgb(246 243 236 / 0), var(--nevoa) 16px); }
+
+/* folha de ordenação e filtros */
+.sim-sheet h2.h15:first-of-type { margin-top: 16px; }
+.sim-sorts { display: flex; flex-direction: column; margin-top: 4px; }
+.sim-sort { position: relative; display: flex; align-items: center; gap: 12px; height: 48px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.sim-sort:active { transform: scale(.98); }
+
+/* ---------- 15.2 · Resultado ---------- */
+.sim-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 10.5px; width: 286px; max-width: 100%; height: 32px; margin-top: 26px; padding: 0 14px 0 13px; border: 1.5px solid var(--canto); border-radius: 16px; color: var(--canto); font-size: 13px; line-height: 32px; font-weight: 800; white-space: nowrap; animation: var(--pop-name, pop) .45s var(--spring) .1s backwards; }
+.sim-tag img { flex: none; }
+.sim-lead { margin-top: 24px; max-width: 290px; font-size: 14px; line-height: 20px; font-weight: 500; opacity: .7; }
+.sim-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin-top: 8px; }
+.sim-big.long { font-size: 30px; }
+.sim-big { font-size: 36px; line-height: 44px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim-gain { flex: none; min-width: 144px; height: 24px; padding: 0 12px; border-radius: 12px; background: var(--orvalho); color: var(--floresta); font-size: 12px; line-height: 24px; font-weight: 800; text-align: center; white-space: nowrap; animation: var(--pop-name, pop) .45s var(--spring) .7s backwards; }
+
+.sim-cmp { margin-top: 24px; padding: 14.5px; }
+.sim-cmp h2 { font-size: 15px; line-height: 20px; font-weight: 800; }
+.sim-cmp .s { font-size: 12px; line-height: 16px; font-weight: 500; opacity: .7; }
+.sim-cmp dl { margin-top: 16px; }
+.sim-cmp dl > div { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; height: 32px; font-size: 13px; line-height: 32px; }
+.sim-cmp dt { font-weight: 500; opacity: .7; }
+.sim-cmp .v { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.sim-cmp .me dt { font-weight: 700; opacity: 1; }
+.sim-cmp .me .v { font-weight: 800; }
+.sim-cmp .bar i { display: block; height: 12px; border-radius: 6px; background: var(--neblina); transform-origin: left; animation: var(--rise-name, grow-x) .9s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 110ms + 420ms); }
+.sim-cmp .me .bar i { background: var(--canto); }
+.sim-cmp dl > div:nth-child(2) .bar i { background: var(--floresta); }
+.sim-disc { margin-top: 16px; font-weight: 500; }
+
+.sim-go { margin-top: 24px; padding: 14px; border: 2px solid var(--grafite); border-radius: 16px; flex: none; animation: var(--rise-name, rise) .5s var(--ease-out) .5s backwards; }
+.sim-go h2 { font-size: 16px; line-height: 24px; font-weight: 800; }
+.sim-go .s { font-size: 13px; line-height: 20px; font-weight: 500; opacity: .7; }
+.sim-go .btn { height: 48px; margin-top: 12px; font-size: 15px; font-weight: 600; }
+.sim-links { display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; margin-top: 12px; }
+.sim-links button { height: 24px; font-size: 13px; line-height: 24px; font-weight: 700; text-align: center; border-radius: 6px; transition: transform .15s var(--ease-out), opacity .2s; }
+.sim-links button:active:not(:disabled) { transform: scale(.95); }
+.sim-links button:disabled { cursor: default; }
+.sim-links button.bump { animation: bump .25s ease-out; }
+.sim-links i { width: 1px; height: 16px; background: var(--neblina); }
+.sim-result .body { padding-bottom: 24px; }
+.sim-cmp, .sim-disc { animation: var(--rise-name, rise) .45s var(--ease-out) .3s backwards; }

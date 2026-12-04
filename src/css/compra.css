@@ -1,0 +1,84 @@
+/* compra — estilos específicos deste grupo de telas (importado pelos módulos de tela)
+   04 Investir · 05 Valor · 06 Pagamento · 07 Resumo · 09 Folha · 08 Pix · 10 Processando · 11 Comprovante
+   E1 Pix expirou · E2 Pagamento recusado · E3 Atraso na rede */
+
+/* ---------- 04 · Investir: título, busca e filtros parados; lista rola por baixo ---------- */
+.inv .inv-head { position: sticky; top: 0; z-index: 6; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 12px; background: var(--nevoa); }
+.inv .inv-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: -12px; height: 12px; background: linear-gradient(var(--nevoa), rgb(246 243 236 / 0)); pointer-events: none; }
+.inv .search { margin-top: 24px; transition: box-shadow .2s, border-color .2s; border: 1.5px solid var(--neblina); }
+.inv .search:focus-within { border-color: var(--floresta); }
+.inv .search img { flex: none; }
+.inv .fund-card { cursor: default; }
+.inv .fund-card.sel { transition: border-color .2s, transform .15s var(--ease-out); }
+.inv .fc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inv .fc-head > div { min-width: 0; }
+.inv .fc-meta > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.inv .risk { flex: none; display: inline-flex; align-items: center; }
+.inv .fc-meta > .risk { opacity: 1; } /* só o texto do chip tem .7, a borda não */
+/* a lista some antes da ilha (no Figma ela é cortada em y742): faixa Névoa atrás da ilha até o fim da tela */
+.inv .island::before { content: ''; position: absolute; z-index: -1; left: -12px; right: -12px; top: -8px; bottom: calc(-24px - env(safe-area-inset-bottom)); background: var(--nevoa); pointer-events: none; }
+@media (min-width: 600px) { .inv .island::before { bottom: -24px; } }
+.inv .btn.sm { height: 40px; font-size: 14px; }
+
+/* ---------- 05 · Quanto investir ---------- */
+.amount .fund-item { margin-top: 20px; }
+.amount .big { margin-top: 24px; }
+.keypad button.hit { animation: bump .18s ease-out; } /* reaproveita o bump do valor */
+
+/* ---------- 06 · Forma de pagamento ---------- */
+.paym h1 { margin-top: 20px; }
+.paym .sub { margin-top: 4px; font-weight: 500; }
+.paym .aviso { margin-top: 24px; }
+.paym .remember { margin-top: auto; padding-top: 24px; }
+
+/* ---------- 07 · Resumo ---------- */
+.review h1 { margin-top: 20px; }
+.review .aviso { margin-top: 24px; }
+.review .terms { margin-top: auto; padding-top: 24px; }
+.review .terms a { text-decoration: none; }
+.review .terms a:hover { text-decoration: underline; }
+.btn.black:active:not(:disabled) { transform: scale(.977, .964); }
+
+/* ---------- 09 · Folha Apple Pay / Google Wallet ---------- */
+.card-row + hr { margin-top: 0; }
+.card-row { transition: transform .15s var(--ease-out); }
+.card-row:active { transform: scale(.98); } /* feedback de toque padrão */
+.card-row .cr-txt { flex: 1; }
+.card-row img { flex: none; }
+.sheet-dlg .dets { margin-top: 15px; }
+
+/* ---------- 08 · Pix ---------- */
+.pix .pix-val { font-variant-numeric: tabular-nums; }
+.pix .exp { min-width: 120px; text-align: center; }
+
+/* ---------- 10 · Processando ---------- */
+.proc .timer { color: inherit; text-decoration: none; transition: transform .15s var(--ease-out); -webkit-touch-callout: none; }
+.proc .timer:active { transform: scale(.98); }
+.proc .timer #secs { opacity: 1; font-variant-numeric: tabular-nums; } /* o span de fora já tem .7 */
+.proc .steps .s { margin-top: 2px; }
+
+/* ---------- 11 · Comprovante ---------- */
+.rcpt .have-v { font-variant-numeric: tabular-nums; }
+.rcpt .card dd { white-space: nowrap; }
+
+/* ---------- E1 / E2 · Erros ---------- */
+.errs .err-ico { line-height: 96px; }
+.errs .btn.other { font-size: 15px; }
+
+/* ---------- E3 · Atraso na rede ---------- */
+.slow .body { align-items: center; padding-top: 84px; }
+@media (max-width: 599px) { .slow .body { padding-top: calc(84px + env(safe-area-inset-top)); } }
+.slow .clock { position: relative; width: 96px; height: 96px; border-radius: 50%; background: var(--neblina); flex: none; animation: var(--pop-name, pop) .5s var(--spring) .1s backwards; }
+.slow .clock .ring { position: absolute; left: 26.5px; top: 26.5px; }
+.slow .clock .hands { position: absolute; left: 46.5px; top: 34.5px; }
+
+.slow h1 { margin-top: 24px; text-align: center; white-space: nowrap; }
+.slow .sub { margin-top: 8px; text-align: center; }
+.slow-card { align-self: stretch; margin-top: 24px; padding: 8px 14px; border-radius: 16px; background: var(--neblina); }
+.slow-card li { display: flex; align-items: center; gap: 14px; height: 40px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.slow-card li.todo span { font-weight: 500; opacity: .7; }
+.slow-card .ico-box { position: relative; flex: none; width: 20px; height: 20px; }
+.slow-card .ico-box img { position: absolute; inset: -4px; margin: auto; }
+.slow-card li.now .ico-box { animation: breathe 1.6s ease-in-out infinite; }
+.slow-card li.done .ico-box img { animation: var(--pop-name, pop) .45s var(--spring); }
+.slow .again { margin-top: 24px; font-size: 15px; line-height: 22px; font-weight: 700; text-align: center; }

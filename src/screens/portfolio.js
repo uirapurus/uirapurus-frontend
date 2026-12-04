@@ -1,3 +1,4 @@
+import '../css/cotas.css';
 import { statusBar, island, fundLogo, fig, countUp } from '../ui.js';
 import { portfolio as pf, FX, fund } from '../state.js';
 import { money, dollars, quotas, signed, hidden, shortDate } from '../format.js';
@@ -67,24 +68,33 @@ export default {
         <div class="dots dark" id="dots">${[0, 1, 2].map((i) => `<button aria-label="Gráfico ${i + 1}" aria-current="${!i}"></button>`).join('')}</div>
         <p class="swipe">Arraste para o lado: distribuição · evolução · vs. CDI</p>
 
-        <div class="sec-row" style="margin-top:24px"><h2 class="h15">Seus fundos</h2><a class="link" href="#/em-breve?t=Saldo por moeda">Ver por moeda ›</a></div>
-        <ul class="list">${p.rows.map((r) => `<li><a class="row-card" href="#/resgatar?id=${r.f.id}">${fundLogo(r.f)}
+        <div class="sec-row" style="margin-top:20px"><h2 class="h15">Seus fundos</h2><a class="link" href="#/moeda">Ver por moeda ›</a></div>
+        <ul class="list">${p.rows.map((r) => `<li><a class="row-card" href="#/fundo?id=${r.f.id}" aria-label="${r.f.name}: ${hidden(money(r.value), h)}">${fundLogo(r.f)}
           <div><p class="fi-name">${r.f.name}</p><p class="fi-sub">${quotas(r.quotas)}</p></div>
           <p class="v">${hidden(money(r.value), h)}</p>${fig('seta')}</a></li>`).join('')}</ul>
 
         <h2 class="h15" style="margin-top:24px">Últimas movimentações</h2>
-        <ul class="list">${s.tx.slice(0, 5).map((t) => `<li class="row-card mv">
-          <span class="mv-ico" aria-hidden="true">+</span>
+        <ul class="list">${s.tx.slice(0, 5).map((t) => {
+          const out = t.kind === 'redeem';
+          const to = !t.receiptNo ? '' : out ? `#/resgate-concluido?n=${encodeURIComponent(t.receiptNo)}` : `#/comprovante?n=${encodeURIComponent(t.receiptNo)}`;
+          const inner = `<span class="mv-ico${out ? ' out' : ''}" aria-hidden="true">${out ? '−' : '+'}</span>
           <div><p class="t">${t.label}</p><p class="s">${shortDate(t.at)}</p></div>
-          <p class="v">${hidden(money(t.amount), h)}</p></li>`).join('')}</ul>
+          <p class="v">${hidden(money(t.amount), h)}</p>`;
+          return `<li>${to ? `<a class="row-card mv" href="${to}" data-no="${t.receiptNo}">${inner}</a>` : `<div class="row-card mv">${inner}</div>`}</li>`;
+        }).join('')}</ul>
         <div class="spacer-island"></div>
       </div>
       ${island('cotas')}
     </main>`;
   },
-  mount(root, state, _p, { animate }) {
+  mount(root, state, _p, { animate, save }) {
     const track = root.querySelector('#charts');
     if (!track) return;
+    // movimentação → comprovante (o 11 usa state.lastReceipt para compartilhar)
+    root.querySelectorAll('a.mv[data-no]').forEach((a) => a.addEventListener('click', () => {
+      const r = (state.receipts || []).find((x) => x.no === a.dataset.no);
+      if (r) { state.lastReceipt = r; save(); }
+    }));
     if (animate && !state.hide) countUp(root.querySelector('#total'), pf().value, money, 900);
     // cada gráfico se desenha quando aparece (o primeiro já na entrada; os outros ao arrastar)
     const charts = [...root.querySelectorAll('.chart')];

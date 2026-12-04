@@ -1,3 +1,4 @@
+import '../css/compra.css';
 import { statusBar, header, fundItem, replay } from '../ui.js';
 import { fund, FX, MIN, MAX } from '../state.js';
 import { money, dollars, quotas } from '../format.js';
@@ -38,7 +39,7 @@ export default {
     const val = root.querySelector('#val'), conv = root.querySelector('#conv'), hint = root.querySelector('#hint'), btn = root.querySelector('#go');
     if (!state.order.startedAt) { state.order.startedAt = Date.now(); save(); }
 
-    let lastTxt = txt, wasError = false;
+    let lastTxt = txt, wasError = false, picked = null; // pílula só fica marcada quando foi tocada
     const paint = () => {
       const n = toNum(txt);
       val.textContent = show(txt);
@@ -52,7 +53,8 @@ export default {
       if (txt !== lastTxt) replay(val, 'bump');
       lastTxt = txt;
       btn.disabled = low || high;
-      root.querySelectorAll('.presets button').forEach((c) => c.classList.toggle('on', +c.dataset.v === n));
+      if (picked !== null && picked !== n) picked = null;
+      root.querySelectorAll('.presets button').forEach((c) => c.classList.toggle('on', +c.dataset.v === picked));
     };
     const press = (k) => {
       if (k === 'del') txt = txt.slice(0, -1) || '0';
@@ -65,12 +67,14 @@ export default {
       }
       paint();
     };
-    root.querySelector('.keypad').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) press(b.dataset.k); });
-    root.querySelector('.presets').addEventListener('click', (e) => { const c = e.target.closest('button'); if (c) { txt = c.dataset.v; paint(); } });
+    // tecla "acende" ao ser usada (também pelo teclado físico)
+    const flash = (k) => { const b = root.querySelector(`.keypad [data-k="${k}"]`); if (b) replay(b, 'hit'); };
+    root.querySelector('.keypad').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) { flash(b.dataset.k); press(b.dataset.k); } });
+    root.querySelector('.presets').addEventListener('click', (e) => { const c = e.target.closest('button'); if (c) { txt = c.dataset.v; picked = +c.dataset.v; paint(); } });
     const onKey = (e) => {
-      if (/^\d$/.test(e.key)) press(e.key);
-      else if (e.key === ',' || e.key === '.') press(',');
-      else if (e.key === 'Backspace') press('del');
+      if (/^\d$/.test(e.key)) { flash(e.key); press(e.key); }
+      else if (e.key === ',' || e.key === '.') { flash(','); press(','); }
+      else if (e.key === 'Backspace') { flash('del'); press('del'); }
       else if (e.key === 'Enter' && !btn.disabled) btn.click();
       else return;
       e.preventDefault();

@@ -13,7 +13,9 @@ import processing from './screens/processing.js';
 import receipt from './screens/receipt.js';
 import portfolio from './screens/portfolio.js';
 import { simHub, simNova, simResultado } from './screens/simular.js';
-import { resgatar, autorizar, comprovantes } from './screens/resgate.js';
+import { resgatar, autorizar, comprovantes, moeda, meuFundo, resgateOk } from './screens/resgate.js';
+import { pagamentoRecusado } from './screens/review.js';
+import { atraso } from './screens/processing.js';
 import { menu, dados, email, a11y, excluir, meta, extrato, soon, applyA11y } from './screens/conta.js';
 import { reduceMotion } from './ui.js';
 
@@ -44,6 +46,11 @@ const routes = {
   '/resgatar': resgatar,
   '/autorizar': autorizar,
   '/comprovantes': comprovantes,
+  '/moeda': moeda,
+  '/fundo': meuFundo,
+  '/resgate-concluido': resgateOk,
+  '/pagamento-recusado': pagamentoRecusado,
+  '/atraso': atraso,
   '/em-breve': soon,
 };
 

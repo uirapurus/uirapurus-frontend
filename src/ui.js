@@ -97,6 +97,8 @@ export function countUp(el, to, fmt, ms = 800) {
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+  // rAF fica pausado em aba oculta: garante o valor final
+  setTimeout(() => { if (el.isConnected) el.textContent = fmt(to); }, ms + 150);
 }
 
 /** Reinicia uma animação CSS de classe (ex.: bump, shake) no elemento. */

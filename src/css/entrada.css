@@ -1,0 +1,123 @@
+/* entrada — estilos específicos deste grupo de telas (importado pelos módulos de tela)
+   01 Boas-vindas (65:6904) · 01.1 Cadastro (65:6930) · 02 Código do e-mail (65:6995) · 03 Início (65:7032)
+   Valores tirados do Figma; seletores sempre prefixados pela classe da tela. */
+
+/* =========================== 01 · Boas-vindas =========================== */
+.welcome { background: var(--floresta) url('/figma/bg-boas-vindas.webp') center top / cover no-repeat; color: var(--nevoa); }
+.welcome::before { content: ''; position: absolute; inset: 28.2% 0 0; background: linear-gradient(180deg, rgb(27 31 29 / 0) 2%, var(--grafite) 100%); border-radius: 0 0 15px 15px; pointer-events: none; }
+.welcome > * { position: relative; }
+.welcome h1 { margin: auto var(--pad) 0 22px; font-size: 28px; line-height: 34px; font-weight: 800; }
+.welcome .cta { background: none; padding-top: 16px; gap: 12px; margin-top: 0; }
+/* no Figma o "Entrar" fica 15,5 px da esquerda e 32,5 px da direita (o secundário fica em 24/24) */
+.welcome #entrar { width: auto; margin: 0 8.5px 0 -8.5px; }
+.welcome .btn.sec { border-color: var(--floresta); }
+
+.welcome h1 { animation: var(--rise-name, rise) .8s var(--ease-out) .15s backwards; }
+.welcome .cta { animation: var(--rise-name, rise) .7s var(--ease-out) .4s backwards; }
+
+/* =========================== 01.1 · Cadastro =========================== */
+.signup h1 { margin-top: 26px; }
+.signup .sub { margin-top: 4px; }
+.signup .fields { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.screen.signup .field { gap: 8px; }
+.screen.signup .field input { height: 48px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--floresta); background: var(--nevoa); color: var(--floresta); font-size: 15px; line-height: 20px; font-weight: 600; }
+.screen.signup .field input:placeholder-shown { border-color: var(--neblina); }
+.screen.signup .field input:focus { border-width: 2px; padding-left: 15.5px; }
+.screen.signup .field input[aria-invalid='true'] { border-color: var(--vermelho); }
+.screen.signup .field input#cpf { padding-right: 44px; }
+.signup .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 374px) { .screen.signup .row2 .field input { padding: 0 10px; } .screen.signup .row2 .field input:focus { padding-left: 9.5px; } }
+.signup .aviso { margin-top: 24px; flex: none; }
+.signup .check { display: flex; gap: 12px; align-items: flex-start; margin-top: 24px; font-size: 13px; line-height: 20px; cursor: pointer; }
+.signup .check input { appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 6px; border: 1.5px solid var(--grafite); flex: none; cursor: pointer; opacity: .7; }
+.signup .check input:checked { opacity: 1; border: 0; background: url('/figma/check-on.svg') center / 20px 20px; }
+.signup .check a { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.signup #terms-err { margin-top: 8px; padding-left: 32px; }
+.signup .check input:checked { animation: var(--pop-name, pop) .3s var(--spring); }
+
+/* =========================== 02 · Código do e-mail =========================== */
+.code .mail-ico { position: relative; width: 56px; height: 56px; margin-top: 26px; display: grid; place-items: center; flex: none; }
+.code .mail-ico > img:first-child { position: absolute; inset: -1px; width: 58px; height: 58px; }
+.code .mail-ico > img:last-child { position: relative; }
+.code h1 { margin-top: 24px; }
+.code .sent { margin-top: 8px; font-size: 15px; line-height: 22px; }
+.code .sent strong { font-weight: 600; overflow-wrap: anywhere; }
+.code .otp { position: relative; height: 56px; margin-top: 24px; flex: none; }
+.code .otp input { position: absolute; inset: 0; opacity: 0; width: 100%; z-index: 1; font-size: 16px; caret-color: transparent; }
+.code .otp-boxes { display: flex; justify-content: space-between; height: 56px; }
+.code .otp-boxes span { width: 48px; height: 56px; border-radius: 12px; border: 1.5px solid var(--neblina); display: grid; place-items: center; font-size: 24px; line-height: 56px; font-weight: 700; position: relative; transition: border-color .15s; }
+.code .otp-boxes span.active { border: 2px solid var(--grafite); }
+.code .otp-boxes span.active:empty::after { content: ''; width: 2px; height: 24px; border-radius: 1px; background: var(--floresta); animation: otp-blink 1s steps(1) infinite; }
+@keyframes otp-blink { 50% { opacity: 0; } }
+.code .otp-boxes span.typed { animation: bump .22s ease-out; }
+.code .otp-boxes.shake { animation: shake .35s ease-in-out; }
+.code .resend { margin-top: 16px; font-size: 14px; line-height: 20px; font-weight: 500; opacity: .7; align-self: flex-start; transition: opacity .2s; }
+.code .resend:not(:disabled) { opacity: 1; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.code .lina { margin-top: 32px; flex: none; }
+
+.code .mail-ico { animation: var(--pop-name, pop) .55s var(--spring) .1s backwards; }
+
+/* =========================== 03 · Início =========================== */
+.screen.home { background: var(--nevoa); }
+/* topo Floresta: estende 24 px por baixo do painel arredondado (como o retângulo de 280 px do Figma) */
+.home-top { background: var(--floresta); color: var(--nevoa); padding: env(safe-area-inset-top) 0 32px; }
+.home-head { display: flex; align-items: center; gap: 12px; padding: 20px var(--pad) 0; }
+.home .avatar-bird { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex: none; }
+.home .avatar-bird img { width: 40px; height: 40px; }
+.home .hello { flex: 1; min-width: 0; font-size: 18px; line-height: 24px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home .round { width: 40px; height: 40px; border-radius: 20px; background: var(--nevoa); display: grid; place-items: center; flex: none; transition: transform .15s var(--ease-out); }
+.home .round:active { transform: scale(.92); }
+.home #eye[aria-pressed='true'] img { opacity: .45; }
+
+/* Carrossel · Resumo (89:1418): faixa de 3 painéis de 100 px + indicador em 102 px */
+.home .resumo { position: relative; height: 120px; margin-top: 16px; }
+.home .resumo-track { display: flex; height: 100px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+.home .resumo-track::-webkit-scrollbar { display: none; }
+.home .resumo-track:focus-visible { outline-offset: -3px; }
+.home .r-pane { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+.home .r-lbl { font-size: 14px; line-height: 20px; font-weight: 500; }
+.home .r-val { font-size: 32px; line-height: 40px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home .r-pane .pill { margin-top: 8px; }
+.home .dots { margin-top: 2px; }
+.home .dots button[aria-current='true']::before { width: 18px; opacity: 1; background: var(--nevoa); }
+
+/* Painel claro */
+.home .panel { position: relative; z-index: 1; margin-top: -24px; padding: 24px var(--pad) 0; border-radius: 24px 24px 0 0; background: var(--nevoa); flex: 1; display: flex; flex-direction: column; }
+.home .quick { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 16px; margin-top: 12px; }
+.home .quick a { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.home .qi { width: 56px; height: 56px; border-radius: 16px; border: 1.5px solid var(--neblina); background: var(--nevoa); display: grid; place-items: center; transition: transform .15s var(--ease-out), border-color .2s; }
+.home .quick a:active .qi { transform: scale(.94); }
+.home .quick a:hover .qi { border-color: var(--grafite); }
+.home .ql { font-size: 11.5px; line-height: 16px; font-weight: 600; text-align: center; white-space: nowrap; }
+
+.home .sim-head { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
+.home .sim-head .link { margin-left: auto; font-size: 12px; line-height: 20px; font-weight: 700; }
+/* Figma: etiqueta em x=214 (32 px depois do título); encolhe em telas estreitas */
+.home .sim-head .tag { margin-left: clamp(0px, 100% - 318px, 24px); flex: none; }
+.screen.home .sim-card { height: 72px; margin-top: 12px; padding: 0 15px 0 13px; gap: 12px; background: var(--nevoa); border: 2px dashed var(--canto); border-radius: 16px; }
+.screen.home .sim-card > div { min-width: 0; }
+.screen.home .sim-card .t { font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.screen.home .sim-card .s { font-size: 13px; line-height: 20px; font-weight: 500; opacity: .7; white-space: nowrap; }
+.screen.home .sim-card .btn { flex: none; width: 96px; height: 40px; padding: 0; border-radius: 12px; font-size: 13px; line-height: 24px; font-weight: 600; }
+
+.home .learn-h { margin-top: 24px; }
+.home .learn { margin-top: 12px; }
+.home .learn summary { list-style: none; display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 22px 0 13.75px; border: 1.5px solid var(--neblina); border-radius: 16px; cursor: pointer; transition: transform .15s var(--ease-out); }
+.home .learn summary::-webkit-details-marker { display: none; }
+.home .learn summary:active { transform: scale(.98); }
+.home .learn .lina-av { font-size: 18px; }
+.home .learn-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.home .learn .t { font-size: 15px; line-height: 20px; font-weight: 700; }
+.home .learn .s { font-size: 12px; line-height: 16px; opacity: .7; }
+.home .learn summary > img { flex: none; transition: transform .25s var(--ease-out); }
+.home .learn[open] summary > img { transform: rotate(90deg); }
+.home .learn-body { margin-top: 8px; padding: 14px 16px; border-radius: 16px; background: var(--neblina); font-size: 13px; line-height: 18px; }
+/* espaço para rolar o card da Lina acima do botão Investir da ilha */
+.home .spacer-island { height: 72px; }
+
+.home .learn[open] .learn-body { animation: var(--rise-name, rise) .35s var(--ease-out); }
+@supports selector(::details-content) {
+  .home .learn { interpolate-size: allow-keywords; }
+  .home .learn::details-content { height: 0; overflow: clip; transition: height .3s var(--ease-out), content-visibility .3s allow-discrete; }
+  .home .learn[open]::details-content { height: auto; }
+}

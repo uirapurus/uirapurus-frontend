@@ -1,3 +1,4 @@
+import '../css/entrada.css';
 import { statusBar, spinner } from '../ui.js';
 
 // 01 · Boas-vindas (Figma 65:6904)

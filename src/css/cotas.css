@@ -1,0 +1,118 @@
+/* cotas — estilos específicos deste grupo de telas (importado pelos módulos de tela)
+   12 Minhas cotas (resto em styles.css §12) · 12.1 Saldo por moeda · 12.2 Meu fundo · 12.3 Quanto resgatar
+   13 Resgate: autorização · 14 Comprovante de resgate · 21 Comprovantes */
+
+/* cascata genérica do grupo (mesmo padrão de .list / .funds) */
+.cv-cascade > * { animation: var(--rise-name, rise) .45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms + var(--d, 160ms)); }
+.cv-cascade > :nth-child(2) { --i: 1; }
+.cv-cascade > :nth-child(3) { --i: 2; }
+.cv-cascade > :nth-child(4) { --i: 3; }
+.cv-cascade > :nth-child(5) { --i: 4; }
+.cv-cascade > :nth-child(n + 6) { --i: 5; }
+
+/* ---------- 12 · Minhas cotas: movimentação de resgate ---------- */
+.mv-ico.out { background: var(--neblina); }
+
+/* ---------- 12.1 · Saldo por moeda (65:8345) ---------- */
+.rs-moeda .mo-lbl { margin-top: 26px; font-size: 13px; line-height: 20px; font-weight: 500; opacity: .7; }
+.rs-moeda .mo-total { font-size: 28px; line-height: 36px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rs-moeda .mo-note { font-size: 12px; line-height: 16px; font-weight: 500; opacity: .7; }
+.mo-bar { display: flex; gap: 4px; height: 12px; margin-top: 24px; }
+.mo-bar i { min-width: 12px; height: 12px; border-radius: 6px; transform-origin: left; animation: var(--rise-name, grow-x) .8s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 120ms + 200ms); }
+.mo-list { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.mo-card { display: flex; align-items: flex-start; gap: 12px; height: 80px; padding: 13.75px; border: 1.5px solid var(--neblina); border-radius: 16px; }
+.mo-sym { width: 40px; height: 40px; margin-top: 4px; border-radius: 50%; background: var(--neblina); display: grid; place-items: center; flex: none; font-size: 14px; line-height: 24px; font-weight: 800; }
+.mo-l { flex: 1; min-width: 0; }
+.mo-name { font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mo-n { display: flex; align-items: center; gap: 5px; margin-top: 4px; padding-left: 1px; font-size: 12px; line-height: 20px; font-weight: 500; }
+.mo-n i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.mo-n span { opacity: .7; }
+.mo-r { text-align: right; white-space: nowrap; }
+.mo-v { font-size: 15px; line-height: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mo-brl { margin-top: 4px; font-size: 12px; line-height: 20px; font-weight: 500; opacity: .7; }
+.mo-aviso { margin-top: 24px; }
+.rs-moeda .mo-aviso .aviso { animation: var(--rise-name, rise) .45s var(--ease-out) .4s backwards; }
+
+/* ---------- 12.2 · Meu fundo (89:1775) ---------- */
+.mf-head { display: flex; align-items: flex-start; gap: 12px; margin-top: 26px; }
+.mf-head > div { min-width: 0; }
+.mf-name { font-size: 18px; line-height: 24px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mf-about { font-size: 13px; line-height: 20px; opacity: .7; }
+.mf-lbl { margin-top: 24px; font-size: 13px; line-height: 20px; font-weight: 500; opacity: .7; }
+.mf-val { font-size: 32px; line-height: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mf-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.mf-pill { height: 24px; padding: 0 10px; border-radius: 12px; background: var(--orvalho); color: var(--floresta); font-size: 12px; line-height: 24px; font-weight: 700; white-space: nowrap; animation: var(--pop-name, pop) .45s var(--spring) .45s backwards; }
+.mf-q { font-size: 13px; line-height: 20px; font-weight: 500; opacity: .7; }
+.mf-chart { position: relative; height: 222px; margin-top: 20px; border: 1px solid var(--neblina); border-radius: 16px; }
+.mf-chart h2 { position: absolute; left: 14px; top: 14px; font-size: 14px; line-height: 20px; font-weight: 800; }
+.mf-chips { position: absolute; left: 14px; top: 42px; display: flex; gap: 8px; }
+.mf-plot { position: absolute; left: 14px; top: 94px; width: 304px; height: 50px; }
+.mf-line { position: absolute; left: -1.25px; top: -1.25px; width: 306.5px; height: 52.5px; max-width: none; animation: var(--rise-name, reveal-x) 1.1s var(--ease-out) .2s backwards; }
+.mf-dot { position: absolute; left: 299px; top: -5px; width: 10px; height: 10px; animation: var(--pop-name, pop) .4s var(--spring) 1.1s backwards; }
+.mf-axis { position: absolute; left: 14px; right: 14px; top: 182px; display: flex; justify-content: space-between; padding-top: 5px; border-top: 1px solid var(--neblina); font-size: 11px; line-height: 16px; font-weight: 500; }
+.mf-axis span { opacity: .7; }
+.mf-det { margin-top: 12px; padding: 6px 14px 8px; border: 1px solid var(--neblina); border-radius: 16px; }
+.mf-det .det { height: 32px; }
+.mf-det > * { animation: var(--rise-name, rise) .45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms + 250ms); }
+.mf-det > :nth-child(2) { --i: 1; }
+.mf-det > :nth-child(3) { --i: 2; }
+.rs-fundo .cta { gap: 12px; }
+
+/* ---------- 12.3 · Quanto resgatar (89:1879) ---------- */
+.screen.rs-amount .fund-item { margin-top: 26px; }
+.rs-amount .conv { min-width: 140px; text-align: center; }
+.rs-amount .presets button { font-variant-numeric: tabular-nums; }
+.rs-amount .keypad { padding-bottom: max(16px, calc(5px + var(--hi))); }
+
+/* ---------- 13 · Resgate: autorização (65:7979) — folha sobre a 12.3 ---------- */
+.screen.rs-auth > .rs-under { animation: none; display: flex; flex-direction: column; flex: 1; }
+.rs-sheet { padding-bottom: calc(16px + var(--hi)); max-height: calc(100% - 24px); overflow-y: auto; }
+.rs-sheet .btn { flex: none; }
+.au-ico { align-self: center; width: 48px; height: 48px; margin-top: 13px; border-radius: 50%; background: var(--neblina); display: grid; place-items: center; flex: none; animation: var(--pop-name, pop) .5s var(--spring) .25s backwards; }
+.au-ico img { width: 15.8px; height: 19.8px; }
+.au-t { margin-top: 16px; text-align: center; font-size: 21px; line-height: 28px; font-weight: 800; }
+.au-s { margin-top: 4px; text-align: center; font-size: 13px; line-height: 20px; opacity: .7; }
+.au-card { margin-top: 20px; padding: 8px 16px; border-radius: 16px; background: var(--neblina); flex: none; }
+.au-card .det dd { white-space: nowrap; }
+.au-card > * { animation: var(--rise-name, rise) .4s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 50ms + 260ms); }
+.au-card > :nth-child(2) { --i: 1; }
+.au-card > :nth-child(3) { --i: 2; }
+.au-card > :nth-child(4) { --i: 3; }
+.au-card > :nth-child(5) { --i: 4; }
+.au-warn { margin-top: 16px; text-align: center; color: var(--vermelho); font-size: 13px; line-height: 18px; font-weight: 700; animation: var(--rise-name, rise) .4s var(--ease-out) .5s backwards; }
+.au-warn + .btn { margin-top: 18px; }
+.rs-sheet .btn.txt { margin-top: 12px; }
+.rs-sheet .btn.pri[aria-busy='true'] { cursor: progress; }
+
+/* ---------- 14 · Comprovante de resgate (65:8140) ---------- */
+.screen.rs-ok .body { padding-top: 76px; }
+@media (max-width: 599px) { .screen.rs-ok .body { padding-top: calc(56px + env(safe-area-inset-top)); } }
+.rs-ok .success-wrap { width: 80px; height: 80px; }
+.rs-ok .chk.xl { width: 80px; height: 80px; }
+.rs-ok h1 { margin-top: 24px; }
+.rs-ok .ok-sub { margin-top: 8px; font-size: 14px; line-height: 20px; opacity: .7; text-align: center; animation: var(--rise-name, rise) .5s var(--ease-out) .4s backwards; }
+.screen.rs-ok .card { margin-top: 24px; padding: 5.75px 13.75px 15.25px; }
+.rs-ok .pub { margin-top: 24px; }
+
+/* ---------- 21 · Comprovantes (89:2011) ---------- */
+.rs-list .chips:first-of-type { margin-top: 26px; }
+.rs-list .chips + .chips { margin-top: 12px; }
+.cp-groups { margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
+.cp-month { font-size: 11px; line-height: 16px; font-weight: 800; opacity: .7; }
+.cp-card { margin-top: 12px; border: 1.5px solid var(--neblina); border-radius: 16px; }
+.cp-card > li + li { border-top: 1px solid var(--neblina); margin: 0 13.75px; }
+.cp-card > li + li .cp-row { margin: 0 -13.75px; }
+.cp-row { display: flex; align-items: center; gap: 12px; height: 61px; padding: 0 13.75px; border-radius: 14px; transition: transform .15s var(--ease-out), background-color .2s; }
+.cp-row:active { transform: scale(.98); background: rgb(217 212 199 / 35%); }
+.cp-ico { width: 32px; height: 32px; border-radius: 50%; background: var(--orvalho); color: var(--floresta); display: grid; place-items: center; flex: none; font-size: 16px; line-height: 16px; font-weight: 800; }
+.cp-ico.out { background: var(--neblina); }
+.cp-l { flex: 1; min-width: 0; }
+.cp-t { font-size: 14px; line-height: 20px; font-weight: 600; }
+.cp-s { font-size: 12px; line-height: 20px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-r { text-align: right; flex: none; }
+.cp-v { font-size: 14px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cp-empty { padding: 16px 0; text-align: center; font-size: 14px; line-height: 20px; opacity: .7; }
+.cp-aviso { margin-top: 24px; }
+.rs-list .cta { gap: 24px; }
+.cp-send { text-align: center; font-size: 12px; line-height: 16px; font-weight: 500; opacity: .7; }
+@media print { .rs-list .chips, .rs-list .cp-aviso, .rs-list .hd { display: none !important; } }

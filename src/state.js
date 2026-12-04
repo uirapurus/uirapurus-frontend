@@ -157,9 +157,4 @@ export function addGoal(g) {
   save();
 }
 
-export function removeGoal(id) {
-  state.goals = (state.goals || []).filter((g) => g.id !== id);
-  save();
-}
-
 export const methodLabel = (m) => ({ pix: 'Pix', apple: 'Apple Pay', google: 'Google Wallet' })[m] || 'Pix';
