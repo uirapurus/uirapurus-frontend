@@ -202,12 +202,12 @@ hr { border: 0; border-top: 1px solid var(--neblina); margin: 15px 0 7px; }
 .tab-investir .tab-lbl { opacity: 1; }
 .inv-ring { margin-top: -33px; width: 66px; height: 66px; border-radius: 33px; background: var(--nevoa); border: 1.5px solid var(--neblina); display: grid; place-items: center; }
 .inv-dot {
-  width: 54px; height: 54px; border-radius: 27px; background: var(--canto); display: grid; place-items: center;
-  box-shadow: 0 0 0 0 rgb(242 107 33 / 45%), 0 6px 18px rgb(242 107 33 / 55%); /* brilho */
+  width: 54px; height: 54px; border-radius: 27px; background: var(--orvalho); display: grid; place-items: center;
+  box-shadow: 0 0 0 0 rgb(61 220 151 / 45%), 0 6px 18px rgb(61 220 151 / 55%); /* brilho */
   transition: width .15s ease-out, height .15s ease-out;
   animation: glow 2.4s ease-in-out infinite;
 }
-@keyframes glow { 50% { box-shadow: 0 0 0 6px rgb(242 107 33 / 0%), 0 6px 26px rgb(242 107 33 / 75%); } }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px rgb(61 220 151 / 0%), 0 6px 26px rgb(61 220 151 / 75%); } }
 .tab-investir:active .inv-dot { width: 48px; height: 48px; }
 .island.compact .tab-investir { justify-content: flex-start; padding: 9.5px 0 0; gap: 5px; }
 .island.compact .inv-ring { margin: 0; width: 30px; height: 30px; border: 0; background: none; }
